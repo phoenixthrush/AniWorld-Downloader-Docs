@@ -35,6 +35,8 @@ curl -H "X-API-Key: YOUR_API_KEY" \
 
 The response has a `results` list with title, URL, and poster information. Site keys include `aniworld`, `sto`, `megakino`, `moflix`, `filmo`, `filmpalast`, `mangafire`, `htv`, `hentaitv`, `hentaihaven`, `kinox`, and `burningseries`. An implemented backend does not guarantee a currently working source; check the [supported sites](./supported-sites).
 
+Resolve relative `poster_url` values against the Web UI origin. Proxied posters require a public HTTP(S) image URL serving AVIF, GIF, JPEG, PNG, or WebP directly, up to 8 MiB. Treat a failed image request as a missing poster.
+
 Genre browsing uses `GET /api/genres?site=SITE` to list `{name, slug}` entries and `GET /api/genre?site=SITE&slug=SLUG&page=1` to return `results` and `has_more`. Both default to `site=aniworld`. Supported site keys are `aniworld`, `sto`, `burningseries`, `megakino`, `kinox`, `filmpalast`, `filmo`, `htv`, `mangafire`, and `moflix`. Filmo and MangaFire use numeric genre IDs as their slugs.
 
 ```bash
@@ -58,7 +60,9 @@ HentaiTV and HentaiHaven support keyword search through `hentaitv` and `hentaiha
 
 For AniWorld and SerienStream, `episode_number` uses an explicit number from the English title when available, with the seasonal index as fallback. For example, One Piece season 2, episode 1 has `episode_number: 62`, while its URL ends in `/staffel-2/episode-1`. Season numbers retain the source's season index. Submit the returned episode URLs to `/api/download`; do not construct a URL from the displayed episode number.
 
-The `downloaded` flag recognises current and seasonal filenames across configured library copies. Source episode metadata takes precedence over filename numbers. An ambiguous file without matching source metadata raises an error requiring manual resolution. See [file naming and detection](./configuration#file-names).
+The `downloaded` flag recognises current and seasonal filenames across configured library copies. Source episode metadata takes precedence over filename numbers. When an overlapping filename has no readable source tag, this flag can fall back to the seasonal index. A download still checks ownership before reusing the file. See [file naming and detection](./configuration#file-names).
+
+AniWorld and SerienStream use the season listing's language flags when available. For missing flags, AniWorld reads the individual episode's provider data. SerienStream reuses the result of a single episode probe for rows without flags.
 
 ## Queue a download
 
@@ -71,7 +75,7 @@ curl -H "X-API-Key: YOUR_API_KEY" \
   http://localhost:8080/api/download
 ```
 
-The response contains `queue_id`; completion is asynchronous. An optional `custom_path_id` selects a configured download location. For MangaFire, use provider `MangaFire` and `mangafire_format` set to `jpg`, `cbz`, or `epub`; to limit pages within a chapter or volume, send an episode object such as `{"url":"CHAPTER_OR_VOLUME_URL","selected_pages":[1,2]}` in the `episodes` list. HentaiTV and HentaiHaven use language `English Sub` and providers `HentaiTV` and `HentaiHaven`, respectively. Submission validates only part of the payload; acceptance does not establish that each URL, language, provider, or path will work.
+The response contains `queue_id`. Completion is asynchronous. The request requires a nonempty `episodes` array and accepts an optional `custom_path_id` to select a configured download location. For MangaFire, use provider `MangaFire` and `mangafire_format` set to `jpg`, `cbz`, or `epub`; to limit pages within a chapter or volume, send an episode object such as `{"url":"CHAPTER_OR_VOLUME_URL","selected_pages":[1,2]}` in the `episodes` array. HentaiTV and HentaiHaven use language `English Sub` and providers `HentaiTV` and `HentaiHaven`, respectively. The worker can still report failures for individual URLs, languages, providers, or paths.
 
 For Hanime, use language `Japanese` and provider `HanimeTV`; the global download defaults do not select these automatically.
 
@@ -98,7 +102,7 @@ curl -H "X-API-Key: YOUR_API_KEY" \
   "http://localhost:8080/api/queue?status=failed&limit=25&offset=0&sort=newest"
 ```
 
-Paged responses include `items`, `total`, `limit`, `offset`, `counts`, and `ffmpeg_progress`. They omit each item's `episodes` list. Fetch the unpaged queue when you need those lists. `/api/queue/counts` returns counts without loading all items.
+Paged responses include `items`, `total`, `limit`, `offset`, `counts`, and `ffmpeg_progress`. The response reports the effective `limit` after the 200-item cap. Paged items omit `episodes`. Fetch the unpaged queue when you need those lists. `/api/queue/counts` returns counts without loading all items.
 
 ## Common endpoints
 
@@ -111,7 +115,7 @@ All paths below start with `/api`.
 | `POST` | `/download` | Add a download to the queue |
 | `GET` | `/queue`, `/queue/counts` | Read queue state |
 | `POST` | `/queue/{id}/cancel` | Request cancellation |
-| `POST` | `/queue/{id}/force-cancel` | Request a force stop; supported download paths can interrupt FFmpeg |
+| `POST` | `/queue/{id}/force-cancel` | Request a force stop, including during [FFmpeg and parallel HLS downloads](./web-ui#everyday-workflow) |
 | `POST` | `/queue/{id}/retry` | Retry a failed or cancelled item |
 | `POST` | `/queue/{id}/move` | Reorder an item with a `direction` value |
 | `DELETE` | `/queue/{id}` | Remove an eligible queue item |
@@ -120,12 +124,27 @@ All paths below start with `/api`.
 | `POST` | `/library/delete` | Delete a library title, season, or episode; full access required |
 | `GET`, `PUT` | `/settings` | Read or change settings; full access required |
 | `GET` | `/settings/env` | Export settings; full access required |
+| `POST` | `/webhook/test` | Send the configured queue webhook immediately; full access required |
 | `GET` | `/autosync/status` | Read Auto-Sync state; full access required |
 | `POST` | `/autosync/run` | Start a sync cycle; full access required |
 
 Use the in-app endpoint examples for required fields and additional routes. Library and Auto-Sync routes may return `404` when those features are disabled.
 
 `GET /api/settings` returns `season_episode_numbers` as a boolean. Send `{"season_episode_numbers": true}` to `PUT /api/settings` to use seasonal indices in new AniWorld and SerienStream filenames. The change applies until the app restarts. To keep it, set `ANIWORLD_SEASON_EPISODE_NUMBERS=1` in `.env` or your deployment environment. See [seasonal numbering and existing libraries](./configuration#switching-an-existing-library-to-seasonal-numbering).
+
+## Test the queue webhook
+
+`GET /api/settings` returns a `webhook` object with `url`, `method`, `body`, `headers_set`, and `methods`. To update the configuration, send a `webhook` object containing the fields you want to change to `PUT /api/settings`. Writable fields are `url`, `method`, `headers`, and `body`. Omit `headers` to keep saved headers or send an empty string to clear them. See [queue webhook setup](./automation#queue-webhook) for the field syntax and persistence.
+
+Send `POST /api/webhook/test` with a full-access key to deliver the configured request immediately:
+
+```bash
+curl -H "X-API-Key: YOUR_ADMIN_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{}' http://localhost:8080/api/webhook/test
+```
+
+Once the test handler runs, it returns HTTP `200` even if delivery fails. Check the JSON `ok` field. If the target responds, `status` contains its HTTP status as text and `body` contains up to 200 characters of its response. A configuration or connection failure gives you an `error` and may include `detail`.
 
 ## Handle errors
 

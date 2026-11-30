@@ -25,7 +25,7 @@ features:
   - title: Terminal and CLI
     details: Use the interactive menu or pass URLs directly for scripts and headless systems.
   - title: Automation
-    details: Keep AniWorld series in your library updated with Auto-Sync, or accept Discord requests.
+    details: Keep AniWorld series updated with Auto-Sync, accept Discord requests, or trigger a library scan when the queue finishes.
   - title: Flexible setup
     details: Install the recommended Python package or run the ready-made Docker image on a server or NAS.
 ---
@@ -41,7 +41,7 @@ features:
 | Run a server or NAS setup | [Docker](./docker) |
 | Automate requests over HTTP | [HTTP API](./http-api) |
 | Customize the interface | [Themes and Appearance](./theming) |
-| Schedule updates or set up Discord | [Auto-Sync and Discord](./automation) |
+| Schedule updates, set up Discord, or send queue webhooks | [Automation and Integrations](./automation) |
 | Check site support | [Supported Sites](./supported-sites) |
 | Filter genres in Python | [Genre Search](./genre-search) |
 | Run tests or contribute | [Contributing](./contributing) |

@@ -22,14 +22,15 @@ ANIWORLD_DOWNLOAD_PATH=Downloads
 | Most general settings changed in the Web UI | Running process | No; save their environment values |
 | Startup settings | `.env` or deployment environment | Yes |
 | Users, API keys, custom paths, queue records, Auto-Sync exclusions | `aniworld.db` | Yes |
-| Discord settings saved in the Web UI | `.env` | Yes |
+| Discord and webhook settings saved in the Web UI | `.env` | Yes |
+| Cached episode source tags | `episode-sources.db` | Yes, rebuilt on demand |
 | Custom CSS and shader | `custom.css`, `custom.frag` | Yes |
 
-**Settings → Administration → Export settings** downloads the configurable Web UI settings as an `.env` file; it is not a complete export of every startup variable. Secrets such as the Discord token, OIDC secret, and administrator password are omitted; keep those values when merging the export into your existing configuration.
+**Settings → Administration → Export settings** exports the configurable Web UI settings as an `.env` file. Keep other startup settings when merging the export into your configuration. The export includes the webhook method and body. It omits the webhook URL and headers, Discord token, OIDC client secret, and administrator password.
 
 AniWorld settings use the `ANIWORLD_` prefix. The MangaFire format setting is `ANIWORLD_MANGAFIRE_FORMAT`; the `.env` loader maps a saved `MANGAFIRE_FORMAT` value to that setting when the prefixed key is absent. OS and dependency variables such as `PATH`, `DISPLAY`, `XDG_CONFIG_HOME`, `XDG_CACHE_HOME`, `APPDATA`, `LOCALAPPDATA`, `PLAYWRIGHT_BROWSERS_PATH`, `PLAYWRIGHT_NODEJS_PATH`, `SSL_CERT_FILE`, `REQUESTS_CA_BUNDLE`, `CURL_CA_BUNDLE`, and `WERKZEUG_RUN_MAIN` keep the names required by those systems. They are not AniWorld settings.
 
-At startup the app rewrites `.env` from its bundled template, retaining existing values for template keys and the three CA variables. Other keys and custom comments are removed. Set dependency variables such as `PLAYWRIGHT_BROWSERS_PATH` in the process or container environment instead of relying on the app `.env` to retain them.
+At startup the app rewrites `.env` in UTF-8 from its bundled template, retaining existing values for template keys and the three CA variables. Other keys and custom comments are removed. Set dependency variables such as `PLAYWRIGHT_BROWSERS_PATH` in the process or container environment instead of relying on the app `.env` to retain them.
 
 Certificate bundle paths can be set in the process environment or the app `.env`. The process environment wins for the same variable, and the three CA variables survive `.env` template updates. At startup, each explicit CA path expands a leading `~`; ordinary relative paths stay relative to the working directory. The first nonempty value in `REQUESTS_CA_BUNDLE`, `CURL_CA_BUNDLE`, then `SSL_CERT_FILE` order supplies the shared HTTP session's bundle and defaults for unset CA variables; otherwise certifi supplies the bundle. Different explicit bundle choices are preserved, so clients can intentionally use different trust settings. The app keeps the original `.env` values and expands paths in the running process. Setting only `SSL_CERT_FILE` also supplies the Requests/cURL defaults. These settings do not configure Chromium's trust store or guarantee that external tools such as FFmpeg, mpv, or Syncplay use that bundle.
 
@@ -91,11 +92,13 @@ The default naming template is:
 ANIWORLD_NAMING_TEMPLATE="{title} ({year}) [imdbid-{imdbid}]/Season {season}/{title} S{season}E{episode}.mkv"
 ```
 
-Available placeholders are `{title}`, `{year}`, `{imdbid}`, `{season}`, `{episode}`, `{resolution}`, and `{language}`. AniWorld, SerienStream, Hanime, MegaKino, Moflix, HentaiTV, AnimeIDHentai, and HentaiHaven can fill `{resolution}` from the finished file; it falls back to `unknown` when there is not exactly one video stream. Kinox, BurningSeries, FilmPalast, and Filmo use fixed filename patterns and do not apply the resolution placeholder. Use brace placeholders throughout the template; legacy `%title%` placeholders are only translated by some filename formatters, not consistently in folder names. The file extension controls the output container. The Web UI's MKV/MP4 setting changes that extension in the running naming template; persist the template to keep it across restarts.
+Available placeholders are `{title}`, `{year}`, `{imdbid}`, `{season}`, `{episode}`, `{resolution}`, and `{language}`. AniWorld, SerienStream, Hanime, MegaKino, Moflix, HentaiTV, AnimeIDHentai, and HentaiHaven can fill `{resolution}` from the finished file; it falls back to `unknown` when there is not exactly one video stream. Kinox, BurningSeries, FilmPalast, and Filmo use fixed filename patterns and do not apply the resolution placeholder. Use brace placeholders for portability. AniWorld and SerienStream also accept legacy placeholders such as `%title%` in filenames and folder names. They reuse files in a folder that still contains a literal placeholder only when its source tag matches the episode. The file extension controls the output container. The Web UI's MKV/MP4 setting changes that extension in the running naming template; persist the template to keep it across restarts.
 
 By default, AniWorld and SerienStream fill `{episode}` from an explicit `[Episode N]` or `[JP Episode N]` marker in the English title. A title consisting of `Episode N` or `JP Episode N` is also accepted. A title without an unambiguous positive marker uses the episode's index within the season, regardless of the selected audio language. Season numbers come from the source, so One Piece season 2, episode 1 uses `S02E062` with the default template. AniWorld film URLs use their film index in season `00` through the episode naming template. Other backends use their own numbering. In the Python models, `season_episode_number` holds the seasonal index and `episode_number` supplies the Web UI episode label.
 
-Existing downloads under either numbering scheme can be reused when the template, destination, language and extension still match. Reused files keep their names. Library badges and Auto-Sync recognise both numbering schemes, including four-digit episode numbers. Downloads store the source episode URL in a global container `comment` tag with the value `aniworld_episode_url=<episode URL>`. Detection uses that URL before the filename, including when AniWorld and SerienStream share a library. Source matching keeps backends separate and accepts SerienStream domain aliases. An output path assigned to a different source episode raises a conflict and retains the existing file. If a file has an ambiguous number and no matching source metadata, the operation reports an error instead of guessing. Verify which episode it contains, then restore its source URL metadata or move it aside before retrying. Changes to the naming template or destination can prevent an existing file from being reused.
+Existing downloads under either numbering scheme can be reused when the template, destination, language and extension still match. Reused files keep their names. Downloads store the source episode URL in a global container `comment` tag with the value `aniworld_episode_url=<episode URL>`. Detection uses that URL before the filename, keeps the two backends separate, and accepts SerienStream domain aliases. The app reads this metadata with `ffprobe` and caches successful probes across restarts. It probes changed files again and can keep working if the cache is unavailable.
+
+When filenames overlap and a source tag cannot identify the episode, the download dialog can show a badge based on the seasonal index. Auto-Sync skips ambiguous episodes. If the preferred output path belongs to a different episode or the app cannot verify the existing file, the download reports a conflict and keeps the file. Verify which episode it contains, then restore its source URL metadata or move it aside before retrying. Changes to the naming template or destination can prevent an existing file from being reused.
 
 `copy` avoids re-encoding. Software codec choices include `h264`, `h265`, and `av1`; hardware options include `h264_nvenc`, `hevc_nvenc`, `h264_amf`, `hevc_amf`, `av1_amf`, `h264_qsv`, `hevc_qsv`, and `av1_qsv`. These require a compatible FFmpeg build and, for hardware encoding, the corresponding device and drivers.
 
@@ -204,6 +207,10 @@ The Web UI can run a Discord bot beside the server.
 
 The Settings page is the easiest place to configure these values and saves them to `.env`. See [Discord requests](./automation#discord-request-bot) for the workflow.
 
+## Queue webhook
+
+Save a webhook in **Settings → Integrations** or set `ANIWORLD_WEBHOOK_URL`, `ANIWORLD_WEBHOOK_METHOD`, `ANIWORLD_WEBHOOK_HEADERS`, and `ANIWORLD_WEBHOOK_BODY` in the startup environment. See [queue webhook setup](./automation#queue-webhook) for the settings, trigger, and an example.
+
 ## Captcha solving
 
 The app opens Chromium and tries checkbox challenges, including Turnstile, hCaptcha and reCAPTCHA, plus ALTCHA verification. Image challenges need your input: use the browser window in CLI mode or click the browser screenshot on the Web UI queue page. The defaults require no extra configuration; successful verification still depends on the site and its challenge.
@@ -226,3 +233,9 @@ ANIWORLD_CAPTCHA_TIMEOUT=600
 ```
 
 For Web UI or Docker use, leave `ANIWORLD_CAPTCHA_VISIBLE=auto` and interact through the queue's CAPTCHA viewer. A visible window opens on the machine running AniWorld; it does not open on a remote Web UI user's desktop.
+
+## uBlock Origin Lite
+
+`ANIWORLD_UBLOCK=1` enables uBlock Origin Lite in the app's Patchright Chromium sessions for verification and supported browser player fallbacks. The default is `0`.
+
+For a Python installation, run `aniworld --setup-ublock` once to prepare the extension in the app data directory. With the setting enabled, the app can also prepare it the first time a supported browser session needs it. The Docker image already includes the extension. `ANIWORLD_NO_AUTO_INSTALL=1` prevents fetching a missing copy. An existing copy remains usable. If loading the extension fails, Chromium can continue without it.

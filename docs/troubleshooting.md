@@ -56,6 +56,18 @@ Some sites use regional blocks or change their protection without warning.
 
 CAPTCHA verification depends on the source site and the connection's IP reputation. If verification keeps failing, compare access through another VPN location or network and include the displayed verification error in your report.
 
+SerienStream can proceed when its optional Turnstile widget stays unsolved. If the page asks for ALTCHA verification, complete it in the CAPTCHA viewer or browser window.
+
+### Chromium cannot load a Linux library
+
+If the browser fails with a missing shared library such as `libnspr4.so`, Chromium may already be installed. On supported Debian and Ubuntu versions, the app can try repairing the missing system dependencies when auto-install is enabled and it is running as root or from an interactive terminal. Otherwise, on a supported Debian or Ubuntu system, run this from the same Python environment as the app:
+
+```bash
+python -m patchright install-deps chromium
+```
+
+On other distributions, install the package that provides the reported library through your package manager. Installing the browser binary again leaves system libraries unchanged. The supplied Docker image includes Chromium's runtime libraries.
+
 ### Moflix browse or search fails
 
 Current Moflix requests use HTTP first, then Chromium when the response identifies a Cloudflare challenge. Browser setup runs only for that fallback. This applies to browse, keyword search, and title metadata. The fallback loads the homepage before requesting the API, so it may take longer than an ordinary HTTP request. Browsing titles needs Chromium only when the HTTP requests hit that challenge.
@@ -77,11 +89,13 @@ ANIWORLD_PROVIDER_FALLBACK_ORDER=VOE,Vidmoly,Vidoza,Doodstream
 
 A title can exist while one language, episode, or host is unavailable.
 
+VOE can open the browser to finish a DDoS-Guard check. If verification fails, follow the [browser troubleshooting steps](#browser-or-captcha-problems). Doodstream requires HTTPS for the embed page and its redirects and fetches them without launching Chromium.
+
 ## Episode numbers or existing files do not match
 
 By default, AniWorld and SerienStream use explicit numbers from English titles in filenames when available. With **Number episodes per season** enabled, new filenames use the episode's index within its season. The Library shows the number in the filename, so its label can differ from the English-title number in the download dialog. If a download stops after you change the setting, see [switching an existing library to seasonal numbering](./configuration#switching-an-existing-library-to-seasonal-numbering).
 
-Downloads record the source episode URL in container metadata. That URL identifies the episode even when filename numbers overlap. A file without matching source metadata must be unambiguous; otherwise detection reports a numbering conflict. Verify its episode and source URL before restoring the metadata or moving the file aside. Filename changes alone do not resolve every overlap. Check the selected destination, language folder, naming template and extension when an existing download is not reused. See [file naming](./configuration#file-names).
+Downloads record the source episode URL in container metadata. When filenames overlap and the source tag is unavailable, a badge can reflect the seasonal index while Auto-Sync skips the affected episodes. If the downloader reports a conflict or cannot verify the output path, confirm that `ffprobe` from FFmpeg is available and can read the file. Verify its episode and source URL before restoring the metadata or moving the file aside. Check the destination, language folder, naming template, and extension if an existing download is skipped. See [file naming](./configuration#file-names).
 
 ## Certificate errors
 

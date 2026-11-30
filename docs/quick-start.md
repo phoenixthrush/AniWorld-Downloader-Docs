@@ -78,6 +78,8 @@ python -m pip install "aniworld[discord]"
 
 Use `python -m pip install "aniworld[all]"` for all three extras. Docker includes them; standalone builds include EPUB support. See [Web UI authentication](./web-ui#local-accounts) and [Discord requests](./automation#discord-request-bot) for setup.
 
+For optional ad blocking in the app's browser sessions, see [uBlock Origin Lite](./configuration#ublock-origin-lite).
+
 ## Development version
 
 To install the latest commit from the `models` branch, with Git installed:

@@ -1,6 +1,6 @@
 # Docker
 
-The image runs the Web UI with FFmpeg, Patchright Chromium, Xvfb for browser challenges, and the optional EPUB (Pillow), SSO, and Discord dependencies included through `aniworld[all]`.
+The image runs the Web UI with FFmpeg, Patchright Chromium, Xvfb for browser challenges, and the optional EPUB (Pillow), SSO, and Discord dependencies included through `aniworld[all]`. It also bundles uBlock Origin Lite, which is off by default.
 
 The terminal menu is also usable in the container. The image sets `ANIWORLD_MENU_DOWNLOAD_ONLY=1` to hide Watch and Syncplay there, regardless of the download folder. Save Location uses `ANIWORLD_DOWNLOAD_PATH`.
 
@@ -43,7 +43,7 @@ Do not add `-v` to `down` unless you intend to remove named volumes, including t
 | `/home/aniworld/.aniworld` | `aniworld-data` named volume | `.env`, database, authentication data, and custom CSS/shader |
 | `/ms-playwright` | Built into the image | Chromium browser installation |
 
-The browser binary ships in the image; you do not need to download it again into a volume.
+Chromium and the extension ship with the image. The app data volume stores the optional episode source tag cache alongside the main database.
 
 To change where downloads live on the host, change the left side of the download volume mapping. Keep `/app/Downloads` on the container side unless you also change `ANIWORLD_DOWNLOAD_PATH`. Additional custom paths need their own mounts and must use container paths in the Web UI.
 
@@ -51,7 +51,7 @@ Stop the service before making a consistent backup of its database and app data.
 
 ## Configure the service
 
-The supplied Compose file includes commented examples for language, hoster fallback, paths, site toggles, authentication, Auto-Sync, Discord, and captcha controls. Add values under the existing service's `environment:` block:
+The supplied Compose file keeps its environment overrides commented out. Uncomment `environment:` and the settings you want to override under `services.aniworld`:
 
 ```yaml
 environment:
@@ -73,7 +73,7 @@ env_file:
 
 After changing the Compose configuration or its environment file, run `docker compose up -d` to apply it. If the values do not refresh, recreate the service with `docker compose up -d --force-recreate`.
 
-Most settings changed through the Web UI last only until the app process restarts. Keep those settings in your deployment configuration. Discord settings saved through the UI are written to the app's `.env`; avoid also setting them in Compose if you want the saved values to control startup.
+Most settings changed through the Web UI last only until the app process restarts. Keep those settings in your deployment configuration. Discord and [queue webhook](./automation#queue-webhook) settings saved through the UI are written to the app's `.env`. Leave those keys out of the Compose environment if you want the saved values to control startup.
 
 ### CAPTCHA interaction
 
@@ -88,6 +88,8 @@ For manual widget solving with a longer timeout and browser error logging, add t
 ```
 
 Leave `ANIWORLD_CAPTCHA_VISIBLE` at `auto` for the normal Docker flow. See [CAPTCHA configuration](./configuration#captcha-solving) for all four controls and their defaults.
+
+Set `ANIWORLD_UBLOCK: "1"` in the service's `environment:` block and recreate the container to enable the bundled [uBlock Origin Lite](./configuration#ublock-origin-lite) extension.
 
 ## Build locally
 

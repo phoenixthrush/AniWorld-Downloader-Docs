@@ -81,6 +81,7 @@ All four backends offer keyword search through the [Python API](./python-api#adu
 | `-r`, `--random-anime` | Pick a random AniWorld title |
 | `-sto`, `--use-sto-search` | Prefer SerienStream in interactive search |
 | `-A`, `--anime4k` | Install `High` or `Low` shaders, or `Remove` them |
+| `--setup-ublock` | Prepare [uBlock Origin Lite](./configuration#ublock-origin-lite) and exit |
 | `-d`, `--debug` | Show detailed logs |
 
 ## Web UI options
@@ -116,6 +117,8 @@ aniworld --provider VOE --provider-url "https://voe.sx/e/example"
 ```
 
 The media is written to `input.mkv` in the configured download folder, which is created if needed. This uses the shared download-root rules: `ANIWORLD_DOWNLOAD_PATH=Downloads` means `~/Downloads`, and an unset or blank value also defaults to `~/Downloads`. `--output` overrides that setting and keeps CLI path semantics.
+
+`--provider-url` requires a nonempty URL and a `--provider` with a direct stream extractor. For Doodstream, use an HTTPS embed URL. The extractor only follows HTTPS redirects.
 
 ## Paths and output formats
 

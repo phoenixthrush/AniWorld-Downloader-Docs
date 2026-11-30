@@ -24,15 +24,17 @@ The remaining pages are intentionally simple:
 | --- | --- |
 | Library | Shows downloaded folders and lets admins remove files |
 | Auto-Sync | Admin page that checks AniWorld’s new-episode feed for titles already in your library; disabled by default |
-| Settings | Admin page for paths, defaults, users, interface options, and the Discord bot |
+| Settings | Admin page for paths, defaults, users, interface options, and integrations |
 
 Queue items are processed one at a time. A batch is marked **completed** if at least one episode succeeds, even when others fail; inspect its errors before treating it as fully downloaded. Retry is available for failed/cancelled batches, so failed episodes inside a completed batch must be submitted again. Clearing finished entries also removes failed and cancelled records.
 
-Normal cancellation waits for the current episode. Force cancellation can interrupt the active FFmpeg process; direct HTTP, parallel HLS, and manga downloads may continue until their current operation finishes.
+Normal cancellation waits for the current episode. Force cancellation can stop FFmpeg, interrupt a direct HTTP transfer between chunks, or stop a parallel HLS download between segments. Requests already in flight can take time to finish. Manga downloads may continue until their current operation finishes.
 
 For AniWorld and SerienStream, episode labels use an explicit number from the English title when available, with the seasonal index as fallback. Selecting an episode submits its original source URL. See [episode numbering](./configuration#file-names) for supported markers, existing files and numbering conflicts.
 
 The Library view scans title folders for video files and episode markers. Display, grouping and deletion use the numbers in the filenames, including `S01E01`, `S01E001` and `S01E1100`. A file retained at its seasonal path keeps that filename and its Library label; the download dialog can display the English-title number for the same episode. Temporary download and remux outputs are excluded from episode and movie lists. Loose videos at the download root are not listed, and manga images/CBZ/EPUB files do not have a reader or chapter listing. Naming patterns without recognized episode markers can make a series appear as a movie.
+
+Delete individual titles, seasons, episodes, or movies from the Library. The download root and shared language folders are protected from whole-folder deletion.
 
 With language separation enabled, Library locations include only the four German/English dub/sub folders. Hanime downloads use a `japanese` folder, which is currently omitted from that view.
 
@@ -94,11 +96,11 @@ Kinox may require opening the title page and solving its challenge manually befo
 
 Under **Settings → Downloads**, enable **Number episodes per season** to use the seasonal index in new AniWorld and SerienStream filenames. Before changing the option for a library with existing files, see [switching an existing library to seasonal numbering](./configuration#switching-an-existing-library-to-seasonal-numbering).
 
-Most general settings changed in the Web UI last until the process restarts. Put values in the app directory's `.env` (`~/.aniworld/.env` by default) when they must survive restarts. Custom paths, users, API keys, queue data, and Auto-Sync exclusions are stored in the Web UI database. Themes and Discord bot settings also persist. See [Configuration](./configuration#what-survives-a-restart) for the distinction and the settings export option.
+Most general settings changed in the Web UI last until the process restarts. Put values in the app directory's `.env` (`~/.aniworld/.env` by default) when they must survive restarts. Custom paths, users, API keys, queue data, and Auto-Sync exclusions are stored in the Web UI database. Themes, Discord bot settings, and webhook settings also persist. See [Configuration](./configuration#what-survives-a-restart) for storage locations and the settings export option.
 
 ## Automation and integrations
 
-- [Auto-Sync and Discord](./automation) explains scheduling, library matching, exclusions, and request approvals.
+- [Automation and Integrations](./automation) covers Auto-Sync, Discord request approvals, and webhooks for a finished queue.
 - [HTTP API](./http-api) covers scoped keys and queue automation.
 - [Themes and Appearance](./theming) covers CSS, imports, background shaders, and recovery.
 

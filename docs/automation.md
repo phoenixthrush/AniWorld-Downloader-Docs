@@ -1,6 +1,6 @@
-# Auto-Sync and Discord
+# Automation and Integrations
 
-These features run alongside the Web UI server. Keep the server running for scheduled checks or Discord requests to be processed.
+Keep the Web UI server running to process scheduled checks, Discord requests, and queue webhooks.
 
 ## Auto-Sync
 
@@ -15,7 +15,7 @@ The library acts as the list of followed titles. When a feed entry matches a tit
 
 Exclude a series when you want to keep it in your library without having Auto-Sync update it. Exclusions are saved in the database and apply to the series URL across library locations. Matching relies on title folder names and `SxxEyy`/`SxxEyyy` episode markers. Custom naming without those markers can cause episodes already on disk to be queued again. With language separation enabled, the language folder determines the preset; otherwise detection probes one existing video file per title folder.
 
-AniWorld episode detection accepts both English-title episode numbers and existing seasonal filenames, including numbers above 999. Supported title markers include `[Episode N]`, `[JP Episode N]` and standalone `Episode N` or `JP Episode N` titles. Both gap filling and **only new episodes** resolve the backend's numbering; the latter reads only the announced seasons rather than walking every season of the series. Each library and language copy is checked separately. Temporary download files and subtitle files do not count as completed video downloads. Overlapping filenames that cannot be assigned to one episode produce an error requiring manual cleanup, preventing a file from being mistaken for a different episode.
+AniWorld episode detection accepts both English-title episode numbers and existing seasonal filenames, including numbers above 999. Supported title markers include `[Episode N]`, `[JP Episode N]` and standalone `Episode N` or `JP Episode N` titles. Both gap filling and **only new episodes** resolve the backend's numbering. The latter reads only the announced seasons. Each library and language copy is checked separately, using [source metadata and filenames](./configuration#file-names) to find completed video downloads. When an overlapping filename cannot be assigned to one episode, Auto-Sync reports the affected episodes as skipped and can still queue the other missing episodes.
 
 Title folders must sit directly beneath a configured root or language folder. An extra category level such as `Anime/{title}/...` is not followed when matching feed entries. Auto-Sync and Discord submissions also bypass the Web UI's English Sub restriction; see [language settings](./configuration#everyday-settings) for its current scope.
 
@@ -54,7 +54,7 @@ Install the optional dependency for a Python installation:
 python -m pip install "aniworld[discord]"
 ```
 
-The Docker image includes it. Configure the bot under Settings with its token and your Discord user ID, enable it, and check the reported connection status.
+The Docker image includes it. Open **Settings → Integrations → Discord Request Bot**, enter its token and your Discord user ID, then enable and save it. Check the reported connection status.
 
 Users can search for movies or series and select a result. In **standard** mode, requests go to the owner for approval. In **advanced** mode, selections are queued directly.
 
@@ -72,3 +72,24 @@ Users can search for movies or series and select a result. In **standard** mode,
 Unlike most Web UI settings, bot settings saved in the browser are written to `.env`. Preserve the app data directory in Docker. Explicit container environment values still take precedence at startup.
 
 The bot needs to be added to your Discord server with application-command support and permissions for the interactions and channels you use. If approvals fail, check that the owner can receive its direct messages. Do not post the bot token in issues or logs.
+
+## Queue webhook
+
+Open **Settings → Integrations → Webhook** to send an HTTP request whenever the download queue becomes empty after at least one queue item has completed. A batch with some episode failures can still count as completed. Runs containing only failed or cancelled items leave the webhook idle.
+
+1. Enter the target URL, choose a method, and add any headers or body the receiving service expects.
+2. Choose **Save and send test** to save the configuration and send a real request immediately. For a library refresh endpoint, this starts a refresh.
+3. Leave the URL empty and save to disable future deliveries.
+
+| Setting | Default | Purpose |
+| --- | --- | --- |
+| `ANIWORLD_WEBHOOK_URL` | Empty | Target URL beginning with `http://` or `https://` |
+| `ANIWORLD_WEBHOOK_METHOD` | `POST` | `POST`, `GET`, `PUT`, or `PATCH` |
+| `ANIWORLD_WEBHOOK_HEADERS` | Empty | One line of `Name: value` pairs separated by `\|` |
+| `ANIWORLD_WEBHOOK_BODY` | Empty | Optional one-line request body |
+
+For example, to refresh a Jellyfin library, send a `POST` to `http://jellyfin:8096/Library/Refresh` with the header `Authorization: MediaBrowser Token="YOUR_API_KEY"` and an empty body. Use an address reachable from the app or its container.
+
+A JSON object or array in the body defaults to `application/json`. Other nonempty bodies default to `text/plain; charset=utf-8`. Add a `Content-Type` header to override that choice. The URL, headers, and body must fit on one line each. The settings editor rejects `${` sequences because the app's `.env` loader expands variable references.
+
+Saved webhook settings persist in the app's `.env`. The UI masks saved headers. Leave the placeholder as-is to keep them, or clear the field and save to remove them. Explicit process environment settings still take precedence at startup. Delivery uses a 10-second timeout and logs failures without changing queue results. An integration can also [send a test through the HTTP API](./http-api#test-the-queue-webhook).

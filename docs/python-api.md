@@ -41,6 +41,8 @@ episode.download()
 
 An episode also exposes `provider_data`, `stream_url`, `is_downloaded`, and its related `series` and `season` objects. Network-backed properties can raise an exception when a source or host is unavailable, so handle failures in long-running integrations.
 
+`AniworldSeason.episode_languages` maps episode URLs from the season listing to tuples of language labels. It reads the row flags from the season page. Use the individual episode's `provider_data` to look up specific stream hosts.
+
 AniWorld and SerienStream expose two episode numbers. `episode_number` reads explicit `[Episode N]` and `[JP Episode N]` markers in `title_en`, as well as titles consisting of `Episode N` or `JP Episode N`. A title without an unambiguous positive marker uses the seasonal index. `season_episode_number` is the original index within the season. The constructor's optional `episode_number` argument supplies that seasonal index. Audio-language selection does not affect numbering, and AniWorld movies use their film index.
 
 ```python

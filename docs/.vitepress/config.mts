@@ -29,7 +29,7 @@ export default defineConfig({
           { text: 'Command Line', link: '/usage' },
           { text: 'Configuration', link: '/configuration' },
           { text: 'Supported Sites', link: '/supported-sites' },
-          { text: 'Auto-Sync and Discord', link: '/automation' },
+          { text: 'Automation and Integrations', link: '/automation' },
           { text: 'Themes and Appearance', link: '/theming' },
           { text: 'Docker', link: '/docker' },
           { text: 'HTTP API', link: '/http-api' },

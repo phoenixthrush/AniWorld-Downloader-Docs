@@ -11,7 +11,7 @@ python -m pip install -U aniworld
 ```python
 from aniworld import AniworldSeries
 
-series = AniworldSeries("https://aniworld.to/anime/stream/highschool-dxd")
+series = AniworldSeries("https://aniworld.to/anime/highschool-dxd")
 
 print(series.title)
 print(series.description)
@@ -27,19 +27,21 @@ Use the matching model when you already have a season or episode URL:
 ```python
 from aniworld import AniworldEpisode, AniworldSeason
 
-season = AniworldSeason("https://aniworld.to/anime/stream/highschool-dxd/staffel-1")
+season = AniworldSeason("https://aniworld.to/anime/highschool-dxd/staffel-1")
 print(season.episode_count)
 
 episode = AniworldEpisode(
-    "https://aniworld.to/anime/stream/highschool-dxd/staffel-1/episode-1"
+    "https://aniworld.to/anime/highschool-dxd/staffel-1/episode-1"
 )
 print(episode.title_de, episode.title_en)
 print(episode.selected_language, episode.selected_provider)
 
-episode.download()
+# episode.download()  # Complete player verification if the browser opens.
 ```
 
 An episode also exposes `provider_data`, `stream_url`, `is_downloaded`, and its related `series` and `season` objects. Network-backed properties can raise an exception when a source or host is unavailable, so handle failures in long-running integrations.
+
+AniWorld and SerienStream may open the site's player in Chromium when you resolve or download a stream. Choose the requested host and language in the browser and complete verification there. Older AniWorld URLs still identify the same series, seasons, and downloads.
 
 `AniworldSeason.episode_languages` maps episode URLs from the season listing to tuples of language labels. It reads the row flags from the season page. Use the individual episode's `provider_data` to look up specific stream hosts.
 
@@ -47,7 +49,7 @@ AniWorld and SerienStream expose two episode numbers. `episode_number` reads exp
 
 ```python
 episode = AniworldEpisode(
-    "https://aniworld.to/anime/stream/one-piece/staffel-2/episode-1"
+    "https://aniworld.to/anime/one-piece/staffel-2/episode-1"
 )
 print(episode.episode_number)         # 62
 print(episode.season_episode_number)  # 1
@@ -88,8 +90,7 @@ To use the CLI's URL detection and normalization from Python, call `model_for_ur
 ```python
 from aniworld.entry import model_for_url
 
-series = model_for_url("https://serienstream.to/serie/stream/example")
-# Replace example with a current series slug before loading metadata or downloading.
+series = model_for_url("https://serienstream.to/serie/american-horror-story-die-dunkle-seite-in-dir")
 ```
 
 The dispatcher normalizes aliases before matching a model and passes that normalized URL to its constructor. Direct model constructors retain their backend-specific URL requirements.

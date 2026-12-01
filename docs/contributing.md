@@ -38,6 +38,8 @@ Run these from the application repository with its Python environment activated.
 ```bash
 PYTHONPATH=src python tests/test_providers_aniworld.py
 PYTHONPATH=src python tests/test_providers_aniworld.py voe dood
+PYTHONPATH=src python tests/test_providers_aniworld.py --metadata-only
+PYTHONPATH=src python tests/test_providers_serienstream.py --metadata-only
 PYTHONPATH=src python tests/test_providers_hosters.py
 PYTHONPATH=src python tests/test_providers_hosters.py vidmoly
 PYTHONPATH=src python tests/test_providers_hentaitv.py kanojo

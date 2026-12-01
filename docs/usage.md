@@ -49,6 +49,8 @@ Languages are `German Dub`, `English Dub`, `English Sub`, and `German Sub`. Not 
 
 The selected provider is tried first. If it fails, the configured fallback order is used for providers available in the selected language. The downloader does not automatically choose another language.
 
+When AniWorld or SerienStream opens its player for verification, choose the requested language and host in the browser. In the Web UI, open **Solve captcha** on the active queue item and interact with the browser preview.
+
 ## Adult-site backends
 
 Hanime, HentaiTV, AnimeIDHentai, and HentaiHaven support direct CLI downloads:

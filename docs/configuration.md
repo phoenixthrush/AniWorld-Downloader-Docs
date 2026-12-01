@@ -218,7 +218,7 @@ The app opens Chromium and tries checkbox challenges, including Turnstile, hCapt
 | Setting | Default | Purpose |
 | --- | --- | --- |
 | `ANIWORLD_CAPTCHA_VISIBLE` | `auto` | `auto` shows CLI solving windows and keeps Web UI and background helper windows off-screen. `1` always shows the window; `0` always keeps it off-screen. Chromium remains headed in every mode. |
-| `ANIWORLD_CAPTCHA_TIMEOUT` | Empty | Positive seconds to wait for a solve. Empty, invalid or nonpositive values keep the flow's default: 300 seconds for CAPTCHA/Hanime, 90 for S.to and 30 for Moflix. |
+| `ANIWORLD_CAPTCHA_TIMEOUT` | Empty | Positive seconds to wait for verification. The defaults are 120 seconds for the AniWorld and SerienStream player, 90 for older SerienStream modals, 300 for CAPTCHA/Hanime, and 30 for Moflix. |
 | `ANIWORLD_CAPTCHA_MANUAL` | `0` | `1` leaves checkbox clicks and ALTCHA verification to you. Completed forms still submit automatically. Use `ANIWORLD_CAPTCHA_VISIBLE=1` if you need to interact with a background helper window. |
 | `ANIWORLD_CAPTCHA_DEBUG_LOG` | `0` | `1` logs browser console warnings/errors, page errors and failed requests to the app log. |
 
@@ -233,6 +233,8 @@ ANIWORLD_CAPTCHA_TIMEOUT=600
 ```
 
 For Web UI or Docker use, leave `ANIWORLD_CAPTCHA_VISIBLE=auto` and interact through the queue's CAPTCHA viewer. A visible window opens on the machine running AniWorld; it does not open on a remote Web UI user's desktop.
+
+The AniWorld and SerienStream player can require manual interaction. Select the requested host and language, complete verification, and continue in the site's player. This flow waits for the browser to open the provider.
 
 ## uBlock Origin Lite
 

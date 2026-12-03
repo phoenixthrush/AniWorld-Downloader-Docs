@@ -51,6 +51,8 @@ The selected provider is tried first. If it fails, the configured fallback order
 
 When AniWorld or SerienStream opens its player for verification, choose the requested language and host in the browser. In the Web UI, open **Solve captcha** on the active queue item and interact with the browser preview.
 
+To reuse a site login, set the site's token for the CLI or Web UI, or enable `ANIWORLD_BROWSER_SESSION=1` to sign in through the local CLI's browser. See [AniWorld and SerienStream account sessions](./configuration#aniworld-and-serienstream-account-sessions).
+
 ## Adult-site backends
 
 Hanime, HentaiTV, AnimeIDHentai, and HentaiHaven support direct CLI downloads:

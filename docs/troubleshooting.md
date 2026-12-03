@@ -43,7 +43,7 @@ Chromium setup runs only when a browser fallback is needed. The app does not ins
 
 Check the [external tool directories](./configuration#external-tool-directories) when a browser install or mpv script is not found. OS directory variables require absolute paths; blank or relative values use defaults. If you installed Chromium with `PLAYWRIGHT_BROWSERS_PATH`, run the app with the same value.
 
-The app and Docker image install full Chromium with `--no-shell`, which skips the separate headless-shell download. The HentaiTV and AnimeIDHentai fallback runs that executable without a window (`headless=True`). CAPTCHA and Hanime browser fallbacks use headed Chromium, with Xvfb when needed on Linux.
+The app and Docker image install full Chromium with `--no-shell`. The HentaiTV and AnimeIDHentai fallback explicitly runs that executable with `headless=True`. CAPTCHA, Hanime, and local `ANIWORLD_BROWSER_SESSION=1` use headed Chromium. For interactive CLI sign-in, run on a desktop with a visible browser. Docker's Xvfb gives Chromium a virtual display for the Web UI queue viewer.
 
 For repeated `403` or captcha failures:
 
@@ -55,6 +55,8 @@ For repeated `403` or captcha failures:
 Some sites use regional blocks or change their protection without warning.
 
 CAPTCHA verification depends on the source site and the connection's IP reputation. If verification keeps failing, compare access through another VPN location or network and include the displayed verification error in your report.
+
+If the AniWorld or SerienStream player times out as a guest, the log names the setting for your site's `remember_token` cookie. See [account session setup](./configuration#aniworld-and-serienstream-account-sessions).
 
 SerienStream can proceed when its optional Turnstile widget stays unsolved. If the page asks for ALTCHA verification, complete it in the CAPTCHA viewer or browser window.
 

@@ -71,6 +71,8 @@ env_file:
 
 `env_file` injects environment variables; it does not mount the file. Explicit `environment:` values take precedence over `env_file`, and process environment values take precedence over the app's own `.env`.
 
+For signed-in queue jobs, add the site's token to the private host file loaded by `env_file`. With the value empty, the Docker Web UI uses a temporary browser for guest verification. See [how to get the token and choose the matching setting](./configuration#use-a-token-from-your-browser).
+
 After changing the Compose configuration or its environment file, run `docker compose up -d` to apply it. If the values do not refresh, recreate the service with `docker compose up -d --force-recreate`.
 
 Most settings changed through the Web UI last only until the app process restarts. Keep those settings in your deployment configuration. Discord and [queue webhook](./automation#queue-webhook) settings saved through the UI are written to the app's `.env`. Leave those keys out of the Compose environment if you want the saved values to control startup.

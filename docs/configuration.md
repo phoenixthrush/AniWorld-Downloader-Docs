@@ -21,12 +21,13 @@ ANIWORLD_DOWNLOAD_PATH=Downloads
 | --- | --- | --- |
 | Most general settings changed in the Web UI | Running process | No; save their environment values |
 | Startup settings | `.env` or deployment environment | Yes |
+| Local AniWorld and SerienStream browser logins | Separate Chromium profiles in the app data directory | Yes, while the site session is valid |
 | Users, API keys, custom paths, queue records, Auto-Sync exclusions | `aniworld.db` | Yes |
 | Discord and webhook settings saved in the Web UI | `.env` | Yes |
 | Cached episode source tags | `episode-sources.db` | Yes, rebuilt on demand |
 | Custom CSS and shader | `custom.css`, `custom.frag` | Yes |
 
-**Settings → Administration → Export settings** exports the configurable Web UI settings as an `.env` file. Keep other startup settings when merging the export into your configuration. The export includes the webhook method and body. It omits the webhook URL and headers, Discord token, OIDC client secret, and administrator password.
+**Settings → Administration → Export settings** exports the configurable Web UI settings as an `.env` file. Keep other startup settings when merging the export into your configuration. The export includes the webhook method and body. It omits the webhook URL and headers, Discord token, AniWorld and SerienStream account cookies, OIDC client secret, and administrator password.
 
 AniWorld settings use the `ANIWORLD_` prefix. The MangaFire format setting is `ANIWORLD_MANGAFIRE_FORMAT`; the `.env` loader maps a saved `MANGAFIRE_FORMAT` value to that setting when the prefixed key is absent. OS and dependency variables such as `PATH`, `DISPLAY`, `XDG_CONFIG_HOME`, `XDG_CACHE_HOME`, `APPDATA`, `LOCALAPPDATA`, `PLAYWRIGHT_BROWSERS_PATH`, `PLAYWRIGHT_NODEJS_PATH`, `SSL_CERT_FILE`, `REQUESTS_CA_BUNDLE`, `CURL_CA_BUNDLE`, and `WERKZEUG_RUN_MAIN` keep the names required by those systems. They are not AniWorld settings.
 
@@ -210,6 +211,41 @@ The Settings page is the easiest place to configure these values and saves them 
 ## Queue webhook
 
 Save a webhook in **Settings → Integrations** or set `ANIWORLD_WEBHOOK_URL`, `ANIWORLD_WEBHOOK_METHOD`, `ANIWORLD_WEBHOOK_HEADERS`, and `ANIWORLD_WEBHOOK_BODY` in the startup environment. See [queue webhook setup](./automation#queue-webhook) for the settings, trigger, and an example.
+
+## AniWorld and SerienStream account sessions
+
+| Where you run the downloader | Sign-in options |
+| --- | --- |
+| Local CLI on a desktop | Use a site token or sign in through the downloader's Chromium window |
+| Web UI queue, including Docker | Use a site token. With the token empty, the queue uses a temporary browser for guest verification |
+
+Both sites work as a guest with their token empty and the local browser session disabled. The downloader opens verification when the site requires it.
+
+### Use a token from your browser
+
+| Site | Setting |
+| --- | --- |
+| `aniworld.to` | `ANIWORLD_ANIWORLD_REMEMBER_TOKEN` |
+| `serienstream.to` | `ANIWORLD_SERIENSTREAM_REMEMBER_TOKEN` |
+
+1. Sign in to your account on `https://aniworld.to` or `https://serienstream.to` in your regular browser.
+2. Open developer tools and select the site's cookie storage. In Chrome, use **Application → Storage → Cookies**. In Firefox, use **Storage → Cookies**. [Chrome DevTools guide](https://developer.chrome.com/docs/devtools/application/cookies), [Firefox Storage Inspector guide](https://firefox-source-docs.mozilla.org/devtools-user/storage_inspector/cookies/).
+3. Find the row named `remember_token` and copy just its **Value**. Paste it after `=` for the matching setting in your private `.env`. Each site takes its own cookie value. Leave the other setting empty if you only use one site.
+4. Restart the local app after editing its `.env`. In Docker, put the setting in the host file loaded by `env_file` and recreate the container. See [Docker account setup](./docker#configure-the-service).
+
+The app sends each value only to the matching site's HTTPS player endpoint. If the site accepts the session, the downloader can open the hoster without a site verification window. Other mirrors and hosters can still request verification. Treat the cookie value like a password. If the site stops accepting it, sign in again, update the value, then restart the app or recreate the container.
+
+### Sign in through the local CLI
+
+1. Leave the site's token empty and set `ANIWORLD_BROWSER_SESSION=1` in the local app's `.env`. Run the CLI from a desktop session so you can interact with Chromium.
+2. Start the download. When the player needs a browser, the downloader opens the site's login page. It returns to the episode after you sign in. Choose the requested host and language in the browser.
+3. Keep `ANIWORLD_BROWSER_SESSION=1` and leave the token empty on future runs. The downloader reuses the site's saved Chromium profile across app restarts while the session is valid. To end the saved session, sign out in that browser.
+
+The profiles are `aniworld-browser-profile` and `serienstream-browser-profile` under the app data directory. This mode uses full Chromium in headed mode. The automatic installer and Docker image use `--no-shell`, which skips the separate headless shell. See [Chromium installation and display troubleshooting](./troubleshooting#browser-or-captcha-problems).
+
+### When verification times out
+
+With a site token empty, the warning names the `.env` setting you can use for that site. In the Web UI, the queue error also shows the hint. For a guest attempt, use the verification window in the local CLI or the CAPTCHA viewer on the running queue item in the Web UI.
 
 ## Captcha solving
 

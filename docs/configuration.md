@@ -221,6 +221,16 @@ Save a webhook in **Settings → Integrations** or set `ANIWORLD_WEBHOOK_URL`, `
 
 Both sites work as a guest with their token empty and the local browser session disabled. The downloader opens verification when the site requires it.
 
+### Account use and restrictions
+
+::: warning Use account tokens at your own risk
+Site-token support was introduced in v5.8.0. We don't know how the sites handle high-volume downloads from signed-in accounts. Your account may be restricted or banned.
+
+If you're unsure, leave the token unset or skip downloading. If the site allows multiple accounts, you can use a separate account for the downloader.
+
+Account restrictions and bans are handled by the site and fall outside this project's support.
+:::
+
 ### Use a token from your browser
 
 | Site | Setting |

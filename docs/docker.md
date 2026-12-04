@@ -71,7 +71,7 @@ env_file:
 
 `env_file` injects environment variables; it does not mount the file. Explicit `environment:` values take precedence over `env_file`, and process environment values take precedence over the app's own `.env`.
 
-For signed-in queue jobs, add the site's token to the private host file loaded by `env_file`. With the value empty, the Docker Web UI uses a temporary browser for guest verification. See [how to get the token and choose the matching setting](./configuration#use-a-token-from-your-browser).
+The Compose example lists `ANIWORLD_ANIWORLD_REMEMBER_TOKEN` and `ANIWORLD_SERIENSTREAM_REMEMBER_TOKEN` under **Browser and CAPTCHA**. For signed-in queue jobs, put the site's token in the private host file loaded by `env_file` and leave the matching line in `environment:` commented out. With the token empty, the Docker Web UI uses a temporary browser for guest verification. See [how to get the token and choose the matching setting](./configuration#use-a-token-from-your-browser).
 
 After changing the Compose configuration or its environment file, run `docker compose up -d` to apply it. If the values do not refresh, recreate the service with `docker compose up -d --force-recreate`.
 

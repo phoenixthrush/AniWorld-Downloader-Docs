@@ -22,7 +22,7 @@ The table describes implemented source integrations. Availability depends on the
 | SerienStream | Series | Enabled by default | Keyword and genre search; seasons and episodes |
 | MegaKino | Movies and series | Enabled by default | Keyword and genre search; title pages with episode selection where available |
 | Filmo | Movies | Enabled by default | Keyword and genre search; movie pages |
-| Moflix | Movies and series | Enabled by default | Keyword and genre search; titles, seasons and episodes |
+| Moflix | Movies and series | Disabled by default | Keyword and genre search; titles, seasons and episodes |
 | MangaFire | Manga | Enabled by default | Keyword and genre search; volumes, chapters and page selection |
 | FilmPalast | Movies | Enabled by default | Keyword and genre search; title pages |
 | Hanime | Adult animation | Disabled by default | Keyword and genre search; videos |
@@ -80,7 +80,7 @@ Site switches control the Web UI tabs and browse rows. Enable them through Setti
 | `ANIWORLD_ENABLE_ANIWORLD` | `1` |
 | `ANIWORLD_ENABLE_STO` | `1` |
 | `ANIWORLD_ENABLE_MEGAKINO` | `1` |
-| `ANIWORLD_ENABLE_MOFLIX` | `1` |
+| `ANIWORLD_ENABLE_MOFLIX` | `0` |
 | `ANIWORLD_ENABLE_FILMPALAST` | `1` |
 | `ANIWORLD_ENABLE_FILMO` | `1` |
 | `ANIWORLD_ENABLE_MANGAFIRE` | `1` |
@@ -89,6 +89,8 @@ Site switches control the Web UI tabs and browse rows. Enable them through Setti
 | `ANIWORLD_ENABLE_HENTAIHAVEN` | `0` |
 | `ANIWORLD_ENABLE_KINOX` | `0` |
 | `ANIWORLD_ENABLE_BURNINGSERIES` | `0` |
+
+Moflix is opt-in because of browser verification. Set `ANIWORLD_ENABLE_MOFLIX=1` to show its tab.
 
 Hanime, HentaiTV, HentaiHaven, and AnimeIDHentai contain adult content. Enabling a tab does not fix a source or hoster that is unavailable.
 

@@ -54,6 +54,10 @@ Use a slug returned by the genre list. Each page contains up to 30 results. AniW
 
 HentaiTV and HentaiHaven support keyword search through `hentaitv` and `hentaihaven`, but are not in the genre registry. AnimeIDHentai is available through CLI/Python only. Unknown keyword-search site keys return an empty `results` list. Exceptions propagated by a search backend return `502` with an `error` message; a backend that handles its own failure by returning no hits can still produce an empty success response.
 
+## Series metadata
+
+`GET /api/series?url=SERIES_URL` returns the title, poster URL, description, genres, release year, and `imdb`. The `imdb` field contains an IMDb title ID such as `"tt3742982"`, or `null` when the source has no IMDb ID available.
+
 ## Episode metadata and numbering
 
 `GET /api/episodes?url=SEASON_URL&series_url=SERIES_URL` returns an `episodes` list with each episode's `url`, `episode_number`, titles, `downloaded` flag and available languages.

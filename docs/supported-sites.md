@@ -51,7 +51,7 @@ Enable Hanime with `ANIWORLD_ENABLE_HTV=1`, HentaiTV with `ANIWORLD_ENABLE_HENTA
 
 ## Stream Hosters
 
-Sites list the titles; stream hosters provide the video links. Shared stream extraction supports the nine hosters below. Hanime's source backend handles its own streams. Preview extraction is implemented for VOE, Vidmoly and Vidoza.
+Sites list the titles; stream hosters provide the video links. The table lists the shared stream extractors. Hanime's source backend handles its own streams. Preview extraction is implemented for VOE, Vidmoly and Vidoza.
 
 | Hoster | Stream extraction | Preview extraction |
 | --- | --- | --- |
@@ -62,6 +62,7 @@ Sites list the titles; stream hosters provide the video links. Shared stream ext
 | Gupload | Implemented | Not implemented |
 | MoflixClick | Implemented | Not implemented |
 | Vidara | Implemented | Not implemented |
+| Vixeo | Implemented | Not implemented |
 | Vidmoly | Implemented | Implemented |
 | Vidoza | Implemented | Implemented |
 

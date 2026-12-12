@@ -248,7 +248,7 @@ The app sends each value only to the matching site's HTTPS player endpoint. If t
 ### Sign in through the local CLI
 
 1. Leave the site's token empty and set `ANIWORLD_BROWSER_SESSION=1` in the local app's `.env`. Run the CLI from a desktop session so you can interact with Chromium.
-2. Start the download. When the player needs a browser, the downloader opens the site's login page. It returns to the episode after you sign in. Choose the requested host and language in the browser.
+2. Start the download. When the player needs a browser, the downloader opens the site's login page. It returns to the episode after you sign in and tries to select your provider and language.
 3. Keep `ANIWORLD_BROWSER_SESSION=1` and leave the token empty on future runs. The downloader reuses the site's saved Chromium profile across app restarts while the session is valid. To end the saved session, sign out in that browser.
 
 The profiles are `aniworld-browser-profile` and `serienstream-browser-profile` under the app data directory. This mode uses full Chromium in headed mode. The automatic installer and Docker image use `--no-shell`, which skips the separate headless shell. See [Chromium installation and display troubleshooting](./troubleshooting#browser-or-captcha-problems).
@@ -259,13 +259,17 @@ With a site token empty, the warning names the `.env` setting you can use for th
 
 ## Captcha solving
 
-The app opens Chromium and tries checkbox challenges, including Turnstile, hCaptcha and reCAPTCHA, plus ALTCHA verification. Image challenges need your input: use the browser window in CLI mode or click the browser screenshot on the Web UI queue page. The defaults require no extra configuration; successful verification still depends on the site and its challenge.
+The app opens Chromium and tries supported checkbox challenges, including Turnstile, hCaptcha and reCAPTCHA, plus ALTCHA verification. Image challenges need your input in the CLI browser window or the Web UI queue viewer.
+
+For **AniWorld and SerienStream**, the downloader tries to select the requested language and provider when the player opens. It waits while a dialog covers the controls and continues when the site opens the matching provider. If the site asks you to verify and press **Weiter**, complete that step yourself.
+
+In the CLI, leave `ANIWORLD_CAPTCHA_VISIBLE=auto` so you can see any prompt. In the Web UI, open **Solve captcha** on the running queue item.
 
 | Setting | Default | Purpose |
 | --- | --- | --- |
-| `ANIWORLD_CAPTCHA_VISIBLE` | `auto` | `auto` shows CLI solving windows and keeps Web UI and background helper windows off-screen. `1` always shows the window; `0` always keeps it off-screen. Chromium remains headed in every mode. |
+| `ANIWORLD_CAPTCHA_VISIBLE` | `auto` | `auto` shows CLI verification windows and keeps Web UI and background helper windows off-screen. `1` shows the window. `0` starts it off-screen. Chromium remains headed in every mode. |
 | `ANIWORLD_CAPTCHA_TIMEOUT` | Empty | Positive seconds to wait for verification. The defaults are 120 seconds for the AniWorld and SerienStream player, 90 for older SerienStream modals, 300 for CAPTCHA/Hanime, and 30 for Moflix. |
-| `ANIWORLD_CAPTCHA_MANUAL` | `0` | `1` leaves checkbox clicks and ALTCHA verification to you. Completed forms still submit automatically. Use `ANIWORLD_CAPTCHA_VISIBLE=1` if you need to interact with a background helper window. |
+| `ANIWORLD_CAPTCHA_MANUAL` | `0` | `1` leaves checkbox clicks, ALTCHA verification and player selection on AniWorld and SerienStream to you. Use `ANIWORLD_CAPTCHA_VISIBLE=1` if you need to interact with a background helper window. |
 | `ANIWORLD_CAPTCHA_DEBUG_LOG` | `0` | `1` logs browser console warnings/errors, page errors and failed requests to the app log. |
 
 Set these values in the app's `.env`, or in the Docker service's environment, and restart the app or recreate the container after changing them.
@@ -279,8 +283,6 @@ ANIWORLD_CAPTCHA_TIMEOUT=600
 ```
 
 For Web UI or Docker use, leave `ANIWORLD_CAPTCHA_VISIBLE=auto` and interact through the queue's CAPTCHA viewer. A visible window opens on the machine running AniWorld; it does not open on a remote Web UI user's desktop.
-
-The AniWorld and SerienStream player can require manual interaction. Select the requested host and language, complete verification, and continue in the site's player. This flow waits for the browser to open the provider.
 
 ## uBlock Origin Lite
 

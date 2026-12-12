@@ -58,7 +58,7 @@ CAPTCHA verification depends on the source site and the connection's IP reputati
 
 If the AniWorld or SerienStream player times out as a guest, the log names the setting for your site's `remember_token` cookie. See [account session setup](./configuration#aniworld-and-serienstream-account-sessions).
 
-SerienStream can proceed when its optional Turnstile widget stays unsolved. If the page asks for ALTCHA verification, complete it in the CAPTCHA viewer or browser window.
+If the AniWorld or SerienStream player is hidden in the CLI, set `ANIWORLD_CAPTCHA_VISIBLE=auto` in the app's `.env` and retry. In Docker, use **Solve captcha** in the Web UI queue. The site can still ask you to verify and click **Weiter** even with `ANIWORLD_CAPTCHA_MANUAL=0`.
 
 ### Chromium cannot load a Linux library
 

@@ -25,7 +25,24 @@ For a server, NAS, or always-on Web UI, skip to the [Docker guide](./docker).
 
 ## Standalone releases
 
-Windows, macOS, and Linux builds are available from [GitHub Releases](https://github.com/phoenixthrush/AniWorld-Downloader/releases). These builds are rarely tested and may or may not work on your system. Use the Python package when possible.
+Choose the file for your system from [GitHub Releases](https://github.com/phoenixthrush/AniWorld-Downloader/releases). The current `models` workflow builds the following files. Older releases may have different names or fewer options.
+
+| System | Download |
+| --- | --- |
+| Windows x64 or Windows 11 on ARM64 (x64 emulation) | `aniworld-windows-x64.exe` |
+| macOS on Apple silicon | `aniworld-macos-arm64.tar.gz` |
+| macOS on Intel | `aniworld-macos-x64.tar.gz` |
+| Linux x64 | `aniworld-linux-x64` |
+| Linux ARM64 | `aniworld-linux-arm64` |
+
+If the release includes `SHA256SUMS.txt`, compare the SHA-256 hash of your download with the entry for that filename before extracting or running it. On macOS, extract the archive to get `aniworld.app`. On Linux, make the file executable and run it from the download directory. For example, on x64:
+
+```bash
+chmod +x aniworld-linux-x64
+./aniworld-linux-x64 --version
+```
+
+The release workflow checks each build's architecture and runs `--version`. These checks cover startup only. They don't test playback or downloads.
 
 ## Start the app
 

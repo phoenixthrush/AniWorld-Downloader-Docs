@@ -49,7 +49,7 @@ Languages are `German Dub`, `English Dub`, `English Sub`, and `German Sub`. Not 
 
 The selected provider is tried first. If it fails, the configured fallback order is used for providers available in the selected language. The downloader does not automatically choose another language.
 
-When AniWorld or SerienStream opens its player, the downloader tries to select the requested language and provider. If the site asks you to verify, use the browser window or open **Solve captcha** on the active Web UI queue item.
+When AniWorld or SerienStream opens its player, the downloader tries to select the requested language and provider and complete verification automatically. If a challenge still needs your input, use the browser window or open **Solve captcha** on the active Web UI queue item.
 
 To reuse a site login, set the site's token for the CLI or Web UI, or enable `ANIWORLD_BROWSER_SESSION=1` to sign in through the local CLI's browser. See [AniWorld and SerienStream account sessions](./configuration#aniworld-and-serienstream-account-sessions).
 

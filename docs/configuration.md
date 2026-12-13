@@ -261,7 +261,7 @@ With a site token empty, the warning names the `.env` setting you can use for th
 
 The app opens Chromium and tries supported checkbox challenges, including Turnstile, hCaptcha and reCAPTCHA, plus ALTCHA verification. Image challenges need your input in the CLI browser window or the Web UI queue viewer.
 
-For **AniWorld and SerienStream**, the downloader tries to select the requested language and provider when the player opens. It waits while a dialog covers the controls and continues when the site opens the matching provider. If the site asks you to verify and press **Weiter**, complete that step yourself.
+On **AniWorld and SerienStream**, the downloader tries to select the requested language and provider, complete verification and click **Weiter** automatically. It only interacts with the player on the requested episode page. If a challenge still needs your input, complete it in the browser or queue viewer.
 
 In the CLI, leave `ANIWORLD_CAPTCHA_VISIBLE=auto` so you can see any prompt. In the Web UI, open **Solve captcha** on the running queue item.
 

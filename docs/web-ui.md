@@ -86,7 +86,7 @@ Use `--web-force-sso` for SSO-only login. SSO alone does not enable login protec
 
 ## Captchas
 
-When a running queue item needs a captcha, click its CAPTCHA action to open the browser screenshot. Click the image to interact with the challenge, including widgets inside iframes. Click positions are scaled to the browser screenshot's size. The viewer closes when the attempt finishes, including on timeout or failure. Supported checkbox challenges are tried automatically by default. Image challenges and the AniWorld or SerienStream player prompt asking you to press **Weiter** need your input.
+When a running queue item needs a captcha, click its CAPTCHA action to open the browser screenshot. Click the image to interact with the challenge, including widgets inside iframes. Click positions are scaled to the browser screenshot's size. The viewer closes when the attempt finishes, including on timeout or failure. Supported checkbox challenges are tried automatically by default. On AniWorld and SerienStream, the downloader also tries to click **Weiter** automatically. Use the viewer for image challenges or prompts that remain open.
 
 For signed-in AniWorld or SerienStream downloads in the queue, set the site's token in the startup environment. See [account session setup](./configuration#aniworld-and-serienstream-account-sessions).
 

@@ -41,7 +41,7 @@ print(episode.selected_language, episode.selected_provider)
 
 An episode also exposes `provider_data`, `stream_url`, `is_downloaded`, and its related `series` and `season` objects. Network-backed properties can raise an exception when a source or host is unavailable, so handle failures in long-running integrations.
 
-AniWorld and SerienStream may open the site's player in Chromium when you resolve or download a stream. Choose the requested host and language in the browser and complete verification there. Older AniWorld URLs still identify the same series, seasons, and downloads.
+AniWorld and SerienStream may open the site's player in Chromium when you resolve or download a stream. By default, the downloader tries to select the requested provider and language and complete [verification](./configuration#captcha-solving) automatically. Complete any remaining challenge in the browser. Older AniWorld URLs still identify the same series, seasons, and downloads.
 
 `AniworldSeason.episode_languages` maps episode URLs from the season listing to tuples of language labels. It reads the row flags from the season page. Use the individual episode's `provider_data` to look up specific stream hosts.
 
